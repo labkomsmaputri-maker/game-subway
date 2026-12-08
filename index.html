@@ -194,7 +194,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const TOPICS=['Berpikir Komputasional','Integrasi Aplikasi Perkantoran','Sistem Komputer','Analisis Data'];
 const N=Q.length, KEY='subway_psas_informatika_x_rekap';
 /* === KONFIGURASI REKAP GURU: tempel URL Web App Google Apps Script di sini (lihat PETUNJUK-REKAP.md) === */
-const CONFIG={SHEET_URL:'https://script.google.com/macros/s/AKfycbxr9EFxnZBKzsYoKsW0ed9b1pEt12rszf-kvkszAXIR5uA91C3DJCoIvYbOCDFF8DM0EA/exec'};
+const CONFIG={SHEET_URL:'https://script.google.com/macros/s/AKfycbyGV5ZNA8R2ZtTmAU5bKDMEEf6ZYfH38dwx3TcHiEG5VLyQNDqve44hchNNYu4b2cU9ng/exec'};
 const F=420,ZO=4,CAMH=3.4,LW=2.2,FAR=80;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const hash=n=>Math.abs(Math.sin(n*127.1+311.7)*43758.5453)%1;
@@ -241,18 +241,31 @@ const rekapSave=a=>{memRekap=a;try{localStorage.setItem(KEY,JSON.stringify(a))}c
 const PKEY=KEY+'_pending';let memPend=[];
 const pendLoad=()=>{try{return JSON.parse(localStorage.getItem(PKEY)||'[]')}catch(e){return memPend}};
 const pendSave=a=>{memPend=a;try{localStorage.setItem(PKEY,JSON.stringify(a))}catch(e){}};
-let syncing=false;
+function jsonp(params,ms){
+  return new Promise((res,rej)=>{
+    const cb='__jp'+Date.now()+Math.floor(Math.random()*1e6);
+    const s=document.createElement('script');
+    const done=()=>{clearTimeout(tm);delete window[cb];s.remove()};
+    const tm=setTimeout(()=>{done();rej(new Error('waktu habis'))},ms||20000);
+    window[cb]=d=>{done();d&&d.ok?res(d):rej(new Error((d&&d.err)||'ditolak server'))};
+    s.onerror=()=>{done();rej(new Error('URL tidak bisa diakses (cek akses "Siapa saja" & URL /exec)'))};
+    s.src=CONFIG.SHEET_URL+(CONFIG.SHEET_URL.includes('?')?'&':'?')+new URLSearchParams(Object.assign({},params,{callback:cb})).toString();
+    document.head.appendChild(s);
+  });
+}
+const recParams=r=>({nama:r.nama,kelas:r.kelas||'',waktu:r.waktu||'',skor:r.skor,benar:r.benar,salah:r.salah,koin:r.koin,detik:r.detik,t0:r.topik[0],t1:r.topik[1],t2:r.topik[2],t3:r.topik[3]});
+let syncing=false,syncErr='';
 async function syncAll(){
   const el=$('r-sync');
   if(!CONFIG.SHEET_URL){if(el)el.textContent='ℹ️ Rekap guru online belum diatur — nilai tersimpan di komputer ini.';return}
   if(syncing)return;syncing=true;
   let p=pendLoad(),ok=true;
   while(p.length){
-    try{await fetch(CONFIG.SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p[0])});p.shift();pendSave(p)}
-    catch(e){ok=false;break}
+    try{await jsonp(Object.assign({action:'add'},recParams(p[0])));p.shift();pendSave(p)}
+    catch(e){ok=false;syncErr=e.message;break}
   }
   syncing=false;
-  if(el)el.textContent=ok?'✅ Nilai sudah terkirim ke rekap guru.':'⚠️ Belum ada internet — nilai akan dikirim otomatis nanti.';
+  if(el)el.textContent=ok?'✅ Nilai sudah terkirim ke rekap guru.':'⚠️ Gagal terkirim ('+syncErr+'). Nilai tersimpan & akan dicoba kirim lagi.';
 }
 function saveCsv(txt,name){
   const url=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));
@@ -589,10 +602,8 @@ $('k-csv').onclick=()=>{if(!rekapLoad().length){alert('Belum ada data untuk diun
 $('k-guru').onclick=async()=>{
   if(!CONFIG.SHEET_URL){alert('Rekap online belum diatur. Ikuti PETUNJUK-REKAP.md lalu isi CONFIG.SHEET_URL.');return}
   const pin=prompt('Masukkan PIN guru:');if(!pin)return;
-  try{const r=await fetch(CONFIG.SHEET_URL+'?pin='+encodeURIComponent(pin));const x=await r.text();
-    if(!x.startsWith('sep=;')){alert(x);return}
-    saveCsv(x,'rekap-nilai-subway-informatika.csv')}
-  catch(e){alert('Gagal mengambil data. Periksa koneksi internet.')}
+  try{const d=await jsonp({action:'csv',pin:pin});saveCsv(d.csv,'rekap-nilai-subway-informatika.csv')}
+  catch(e){alert('Gagal: '+e.message)}
 };
 $('k-clear').onclick=()=>{if(!rekapLoad().length)return;if(confirm('Hapus SEMUA data rekap? Tindakan ini tidak bisa dibatalkan.')){rekapSave([]);renderRekap()}};
 $('q-next').onclick=nextQ;
