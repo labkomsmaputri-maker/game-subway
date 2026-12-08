@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Subway Informatika – Latihan PSAS Kelas X</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1020;font-family:"Segoe UI",system-ui,Arial,sans-serif;color:#fff;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;display:block;touch-action:none}
+.hide{display:none!important}
+.screen{position:fixed;inset:0;display:flex;padding:12px;overflow:auto;z-index:20}
+.screen.dim{background:rgba(6,10,28,.74);backdrop-filter:blur(3px)}
+.card{margin:auto;width:min(100%,640px);background:linear-gradient(180deg,#1b2557,#111936);border:3px solid #ffd23f;border-radius:22px;padding:22px 24px;box-shadow:0 14px 44px rgba(0,0,0,.55)}
+.card.wide{width:min(100%,860px)}
+.logo{margin:0;text-align:center;font-size:clamp(28px,6vw,46px);line-height:1;font-weight:900;letter-spacing:1px;color:#ffd23f;text-shadow:0 4px 0 #c0392b,0 8px 18px rgba(0,0,0,.5)}
+.logo small{display:block;margin-top:10px;font-size:.38em;letter-spacing:2px;color:#9fe3ff;text-shadow:none}
+.sub{text-align:center;color:#c9d3ff;margin:12px 0 16px;font-size:15px}
+label{display:block;font-weight:700;font-size:13px;color:#ffd23f;margin:10px 0 4px}
+input[type=text],select{width:100%;padding:12px 14px;font:600 17px inherit;border-radius:12px;border:2px solid #3b4a93;background:#0c1330;color:#fff;outline:none;-webkit-user-select:text;user-select:text}
+input[type=text]:focus,select:focus{border-color:#ffd23f}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.chk{display:flex;align-items:center;gap:8px;margin:12px 0 4px;font-size:14px;color:#c9d3ff;cursor:pointer}
+.chk input{width:18px;height:18px}
+.btn{cursor:pointer;border:0;border-radius:14px;padding:13px 22px;font:800 17px "Segoe UI",system-ui,sans-serif;color:#1b1b1b;background:#ffd23f;box-shadow:0 5px 0 #c99a00;transition:transform .05s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c99a00}
+.btn.green{background:#3ddc84;box-shadow:0 5px 0 #1f9d55}.btn.green:active{box-shadow:0 2px 0 #1f9d55}
+.btn.blue{background:#6db6ff;box-shadow:0 5px 0 #2b6fc4}.btn.blue:active{box-shadow:0 2px 0 #2b6fc4}
+.btn.red{background:#ff6b6b;box-shadow:0 5px 0 #b02a2a;color:#fff}.btn.red:active{box-shadow:0 2px 0 #b02a2a}
+.btn.sm{padding:8px 14px;font-size:14px;border-radius:10px;box-shadow:0 3px 0 #c99a00}
+.btn.big{width:100%;font-size:21px;padding:15px;margin-top:14px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.btns .btn{flex:1;min-width:120px}
+.how{margin-top:16px;padding:12px 14px;background:rgba(255,255,255,.06);border-radius:14px;font-size:13.5px;color:#d5dcff;line-height:1.55}
+.how b{color:#ffd23f}
+kbd{background:#0c1330;border:1px solid #3b4a93;border-radius:5px;padding:1px 6px;font-size:12px}
+.err{color:#ff8a8a;font-size:13px;min-height:18px;margin-top:6px}
+
+#hud{position:fixed;top:8px;left:8px;right:8px;display:flex;gap:8px;align-items:center;z-index:10;pointer-events:none}
+#hud .chip{background:rgba(10,16,45,.78);border:2px solid rgba(255,210,63,.7);border-radius:999px;padding:6px 14px;font-weight:800;font-size:15px;white-space:nowrap}
+#hud .mid{flex:1;text-align:center;font-weight:800;font-size:14px;text-shadow:0 2px 4px #000}
+.bar{height:10px;background:rgba(0,0,0,.5);border-radius:6px;overflow:hidden;margin-top:4px;border:1px solid rgba(255,255,255,.3)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3ddc84,#ffd23f);transition:width .4s}
+#h-name{max-width:34vw;overflow:hidden;text-overflow:ellipsis}
+#hud button{pointer-events:auto;cursor:pointer;color:#fff;font-size:17px}
+#touch{position:fixed;left:0;right:0;bottom:14px;display:flex;justify-content:space-between;padding:0 18px;z-index:9;pointer-events:none}
+#touch button{pointer-events:auto;width:74px;height:74px;border-radius:50%;border:3px solid rgba(255,255,255,.7);background:rgba(10,16,45,.55);color:#fff;font-size:30px}
+
+#s-q .card{border-color:#6db6ff;padding:18px 22px}
+.chipq{display:inline-block;background:#6db6ff;color:#0b1a3a;font-weight:800;font-size:12.5px;border-radius:999px;padding:4px 12px;margin-bottom:10px}
+.stim{font-size:clamp(15px,2.4vw,18px);line-height:1.5;color:#e6ebff;margin:0 0 8px}
+.qq{font-size:clamp(16px,2.5vw,19px);line-height:1.45;font-weight:800;color:#ffd23f;margin:0 0 12px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;cursor:pointer;width:100%;padding:10px 12px;border-radius:12px;border:2px solid #3b4a93;background:#0f1842;color:#fff;font:600 clamp(14px,2.2vw,16.5px) "Segoe UI",system-ui,sans-serif;line-height:1.35}
+.opt:hover:not(:disabled){border-color:#ffd23f;background:#18235c}
+.opt .L{flex:none;width:32px;height:32px;border-radius:50%;background:#2a3a8c;display:grid;place-items:center;font-weight:900}
+.opt.ok{background:#12683a;border-color:#3ddc84}.opt.ok .L{background:#3ddc84;color:#06301a}
+.opt.bad{background:#7a1f2a;border-color:#ff6b6b}.opt.bad .L{background:#ff6b6b;color:#4a0a10}
+.opt.dim{opacity:.45}
+.opt:disabled{cursor:default}
+.fb{margin-top:12px;padding:10px 14px;border-radius:12px;font-weight:700;font-size:15px}
+.fb.ok{background:rgba(61,220,132,.18);border:2px solid #3ddc84}.fb.bad{background:rgba(255,107,107,.18);border:2px solid #ff6b6b}
+
+.gauge{--v:0;width:180px;height:180px;border-radius:50%;margin:8px auto;background:conic-gradient(var(--c,#3ddc84) calc(var(--v)*1%),#26305f 0);display:grid;place-items:center}
+.gauge div{width:144px;height:144px;border-radius:50%;background:#111936;display:grid;place-items:center;text-align:center}
+.gauge b{font-size:56px;line-height:1}.gauge span{display:block;font-size:12px;color:#9fb0ff;margin-top:-18px}
+.msg{text-align:center;font-size:20px;font-weight:800;margin:6px 0 12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.stat{background:rgba(255,255,255,.07);border-radius:12px;padding:8px;text-align:center}.stat b{display:block;font-size:22px}.stat span{font-size:12px;color:#9fb0ff}
+.tp{margin:8px 0;font-size:13.5px}.tp .bar{height:12px;margin-top:3px}.tp .bar i{width:0}
+.rev{margin-top:14px;max-height:230px;overflow:auto;border-top:2px solid #26305f;padding-top:8px;-webkit-user-select:text;user-select:text}
+.rev h4{margin:6px 0;color:#ffd23f}
+.rev .it{background:rgba(255,255,255,.06);border-left:4px solid #ff6b6b;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13px;line-height:1.45}
+.rev .it b{color:#3ddc84}.rev .it s{color:#ff9a9a}
+
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.tbl{max-height:46vh;overflow:auto;border-radius:12px;border:2px solid #26305f;-webkit-user-select:text;user-select:text}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid #26305f;white-space:nowrap}
+th{position:sticky;top:0;background:#1d2a6b;color:#ffd23f;z-index:1}
+td.sc{font-weight:900;font-size:16px}.sc.g{color:#3ddc84}.sc.y{color:#ffd23f}.sc.r{color:#ff8a8a}
+td button{cursor:pointer;border:0;background:#7a1f2a;color:#fff;border-radius:6px;padding:3px 8px}
+.empty{padding:26px;text-align:center;color:#9fb0ff}
+@media(max-width:560px){.stats,.sum{grid-template-columns:repeat(2,1fr)}.card{padding:16px}#hud .chip{padding:5px 10px;font-size:13px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" class="hide">
+  <div class="chip" id="h-name">👤</div>
+  <div class="mid"><div id="h-soal">Soal 1/30</div><div class="bar"><i id="h-bar"></i></div></div>
+  <div class="chip">✅ <span id="h-benar">0</span></div>
+  <div class="chip">🪙 <span id="h-coin">0</span></div>
+  <button class="chip" id="h-snd" title="Suara">🔊</button>
+  <button class="chip" id="h-pause" title="Jeda (Esc)">⏸</button>
+</div>
+<div id="touch" class="hide"><button id="t-l">◀</button><button id="t-j">▲</button><button id="t-r">▶</button></div>
+
+<!-- MENU -->
+<section id="s-menu" class="screen dim">
+  <div class="card">
+    <h1 class="logo">SUBWAY INFORMATIKA<small>LATIHAN PSAS · KELAS X</small></h1>
+    <p class="sub">Lari di kereta, kumpulkan koin, dan jawab 30 soal HOTS di setiap gerbang!</p>
+    <label for="in-name">Nama siswa</label>
+    <input type="text" id="in-name" maxlength="40" placeholder="Ketik nama lengkap..." autocomplete="off">
+    <label for="in-kelas">Kelas (opsional)</label>
+    <input type="text" id="in-kelas" maxlength="12" placeholder="contoh: X-3" autocomplete="off">
+    <label class="chk"><input type="checkbox" id="in-acak" checked> Acak urutan soal</label>
+    <div class="err" id="in-err"></div>
+    <button class="btn green big" id="b-start">▶ MAIN SEKARANG</button>
+    <div class="btns"><button class="btn blue" id="b-rekap">📊 Rekap Hasil</button></div>
+    <div class="how">
+      <b>Cara main:</b> <kbd>←</kbd><kbd>→</kbd> atau <kbd>A</kbd><kbd>D</kbd> pindah jalur · <kbd>↑</kbd>/<kbd>Spasi</kbd> lompat · di HP: geser layar.<br>
+      Hindari <b>palang</b> (lompati) dan <b>kereta</b> (pindah jalur). Di setiap <b>gerbang</b> muncul 1 soal — pilih <kbd>A</kbd>–<kbd>E</kbd> atau klik jawaban.<br>
+      <b>Skor akhir 0–100</b> = jawaban benar ÷ 30 × 100. Koin hanya bonus seru, tidak mengubah skor.
+    </div>
+  </div>
+</section>
+
+<!-- PAUSE -->
+<section id="s-pause" class="screen dim hide">
+  <div class="card" style="width:min(100%,380px);text-align:center">
+    <h1 class="logo" style="font-size:34px">JEDA</h1>
+    <div class="btns" style="flex-direction:column"><button class="btn green" id="b-resume">▶ Lanjut</button><button class="btn red" id="b-quit">Keluar ke Menu</button></div>
+  </div>
+</section>
+
+<!-- SOAL -->
+<section id="s-q" class="screen hide" style="background:rgba(6,10,28,.55)">
+  <div class="card wide">
+    <span class="chipq" id="q-chip"></span>
+    <p class="stim" id="q-stim"></p>
+    <p class="qq" id="q-text"></p>
+    <div class="opts" id="q-opts"></div>
+    <div class="fb hide" id="q-fb"></div>
+    <button class="btn green big hide" id="q-next">Lanjut Lari ▶</button>
+  </div>
+</section>
+
+<!-- HASIL -->
+<section id="s-res" class="screen dim hide">
+  <div class="card wide">
+    <h1 class="logo" style="font-size:28px">HASIL LATIHAN</h1>
+    <p class="sub" id="r-name" style="margin:8px 0 0;font-size:18px;font-weight:800;color:#fff"></p>
+    <div class="gauge" id="r-gauge"><div><b id="r-score">0</b></div></div>
+    <p class="sub" style="margin:-4px 0 6px;font-size:12px">SKOR (0–100)</p>
+    <div class="msg" id="r-msg"></div><div class="sub" id="r-sync" style="margin:0 0 8px;font-size:13px"></div>
+    <div class="stats">
+      <div class="stat"><b id="r-b">0</b><span>Benar</span></div>
+      <div class="stat"><b id="r-s">0</b><span>Salah</span></div>
+      <div class="stat"><b id="r-c">0</b><span>Koin</span></div>
+      <div class="stat"><b id="r-t">0</b><span>Waktu</span></div>
+    </div>
+    <div id="r-topik"></div>
+    <div class="rev" id="r-rev"></div>
+    <div class="btns">
+      <button class="btn green" id="r-again">🔁 Main Lagi</button>
+      <button class="btn blue" id="r-rekap">📊 Rekap Hasil</button>
+      <button class="btn" id="r-menu">🏠 Menu</button>
+    </div>
+  </div>
+</section>
+
+<!-- REKAP -->
+<section id="s-rekap" class="screen dim hide">
+  <div class="card wide">
+    <h1 class="logo" style="font-size:28px">REKAP HASIL SISWA</h1>
+    <div class="sum">
+      <div class="stat"><b id="k-n">0</b><span>Jumlah main</span></div>
+      <div class="stat"><b id="k-avg">0</b><span>Rata-rata</span></div>
+      <div class="stat"><b id="k-max">0</b><span>Tertinggi</span></div>
+      <div class="stat"><b id="k-min">0</b><span>Terendah</span></div>
+    </div>
+    <div class="row" style="align-items:end;margin-bottom:8px">
+      <div><label for="k-sort" style="margin-top:0">Urutkan</label>
+        <select id="k-sort"><option value="new">Terbaru</option><option value="score">Skor tertinggi</option><option value="name">Nama A–Z</option></select></div>
+    </div>
+    <div class="tbl" id="k-tbl"></div>
+    <p class="sub" style="font-size:12px;margin:8px 0 0">Data tersimpan di browser komputer ini. Unduh CSV untuk arsip / dibuka di Excel.</p>
+    <div class="btns">
+      <button class="btn green" id="k-csv">⬇ Unduh CSV (Excel)</button>
+      <button class="btn blue" id="k-guru">🔐 Unduh CSV Guru (semua siswa)</button>`n      <button class="btn red" id="k-clear">🗑 Hapus Semua</button>
+      <button class="btn" id="k-back">⬅ Kembali</button>
+    </div>
+  </div>
+</section>
+
+<script>
+const Q=[{"n":1,"topik":0,"stim":"Panitia pentas seni sekolah kewalahan mengurus proposal, sponsor, perlengkapan, dan publikasi secara bersamaan.","q":"Langkah berpikir komputasional yang paling tepat untuk mengawali penyelesaian masalah tersebut adalah ....","opts":["Membagi pekerjaan menjadi beberapa bagian tugas.","Mencari pola acara serupa sebelumnya.","Mengabaikan detail yang dianggap tidak relevan.","Menyusun langkah pelaksanaan secara berurutan.","Mengelompokkan panitia berdasarkan jabatan."],"key":0},{"n":2,"topik":0,"stim":"Aplikasi presensi sekolah mencatat nama, kelas, dan waktu hadir siswa, tetapi tidak mencatat warna seragam atau model sepatu siswa.","q":"Teknik berpikir komputasional yang paling dominan diterapkan adalah ....","opts":["Dekomposisi, karena data dipecah per bagian.","Pengenalan pola, karena data dicari kesamaannya.","Abstraksi, karena hanya informasi relevan dipertahankan.","Algoritma, karena data diproses secara berurutan.","Pengurutan, karena data disusun berdasarkan waktu."],"key":2},{"n":3,"topik":0,"stim":"Sebuah gudang memiliki 5.000 data barang yang sudah terurut berdasarkan kode barang. Petugas ingin mencari satu kode barang tertentu secepat mungkin.","q":"Algoritma pencarian yang paling sesuai digunakan adalah ....","opts":["Sequential search, memeriksa data satu demi satu.","Binary search, membagi ruang pencarian jadi dua.","Bubble sort, membandingkan data berdekatan berulang.","Selection sort, memilih data terkecil berulang.","Insertion sort, menyisipkan data pada posisinya."],"key":1},{"n":4,"topik":0,"stim":"Sebuah sistem mengurutkan 400 data skor ujian berupa bilangan bulat antara 0 sampai 10 tanpa nilai negatif, dan ingin memanfaatkan frekuensi kemunculan tiap nilai.","q":"Algoritma yang paling tepat digunakan adalah ....","opts":["Bubble sort, membandingkan nilai berdekatan berulang.","Selection sort, memilih nilai terkecil berulang.","Insertion sort, menyisipkan nilai pada posisinya.","Radix sort, menyusun data berdasarkan digit.","Counting sort, menghitung frekuensi tiap nilai."],"key":4},{"n":5,"topik":0,"stim":"Seorang siswa mengurutkan data 9, 4, 7, 1, 6 menggunakan selection sort, dengan mencari nilai terkecil dari bagian yang belum terurut pada setiap tahap.","q":"Urutan data setelah dua kali proses pemilihan nilai terkecil adalah ....","opts":["1, 4, 7, 9, 6","1, 4, 6, 7, 9","4, 1, 7, 9, 6","1, 6, 7, 4, 9","4, 7, 1, 9, 6"],"key":0},{"n":6,"topik":0,"stim":"Aplikasi menggambar memiliki fitur undo. Tindakan ketiga harus dibatalkan lebih dahulu sebelum tindakan kedua, lalu tindakan pertama.","q":"Struktur data yang paling sesuai untuk mengelola fitur tersebut adalah ....","opts":["Queue, data diproses sesuai urutan kedatangan.","Array, seluruh data disimpan dalam satu kumpulan.","Stack, data terakhir masuk keluar lebih dahulu.","Linked list, setiap data saling terhubung.","Database, seluruh data disimpan secara permanen."],"key":2},{"n":7,"topik":0,"stim":"Lab komputer menerima empat dokumen cetak secara berurutan. Dokumen yang pertama masuk harus dicetak lebih dahulu.","q":"Struktur data yang paling tepat digunakan untuk mengelola proses tersebut adalah ....","opts":["Stack, dokumen terakhir diproses lebih dahulu.","Queue, dokumen pertama masuk diproses lebih dahulu.","Array, dokumen disimpan dalam kumpulan berindeks.","Tree, dokumen dikelompokkan berdasarkan hierarki.","Graph, dokumen dihubungkan berdasarkan jalur proses."],"key":1},{"n":8,"topik":0,"stim":"Sebuah minimarket menganalisis struk belanja dan menemukan banyak pelanggan membeli roti dan susu secara bersamaan pada pagi hari.","q":"Pendekatan berpikir komputasional yang paling tepat digunakan adalah ....","opts":["Dekomposisi, memisahkan setiap transaksi menjadi bagian.","Abstraksi, mengabaikan seluruh data pelanggan.","Algoritma, menyusun urutan transaksi berdasarkan waktu.","Pengenalan pola, menemukan kesamaan perilaku belanja.","Searching, mencari satu transaksi berdasarkan nomor."],"key":3},{"n":9,"topik":1,"stim":"Guru mengolah nilai 25 siswa di Microsoft Excel pada sel B2 sampai B26 dan ingin mengetahui total perolehan nilai kelas.","q":"Rumus yang paling tepat digunakan adalah ....","opts":["=AVERAGE(B2:B26)","=COUNT(B2:B26)","=MAX(B2:B26)","=SUM(B2:B26)","=MIN(B2:B26)"],"key":3},{"n":10,"topik":1,"stim":"Wali kelas memiliki data nilai akhir pada kolom D dan ingin mengetahui nilai akhir terendah untuk menentukan siswa yang perlu bimbingan tambahan.","q":"Fungsi spreadsheet yang paling tepat digunakan adalah ....","opts":["=MAX(D2:D31)","=MIN(D2:D31)","=COUNT(D2:D31)","=SUM(D2:D31)","=AVERAGE(D2:D31)"],"key":1},{"n":11,"topik":1,"stim":"Kolom A berisi nama siswa dan kolom B berisi nilai tugas, tetapi beberapa sel nilai masih kosong. Guru ingin menghitung jumlah nilai yang sudah terisi dan jumlah seluruh nama siswa.","q":"Kombinasi fungsi yang paling tepat digunakan adalah ....","opts":["COUNTA untuk nilai tugas, COUNT untuk nama siswa.","SUM untuk nilai tugas, MAX untuk nama siswa.","COUNT untuk nilai tugas, COUNTA untuk nama siswa.","AVERAGE untuk nilai tugas, MIN untuk nama siswa.","MAX untuk nilai tugas, SUM untuk nama siswa."],"key":2},{"n":12,"topik":1,"stim":"Guru menetapkan status \"Lulus\" apabila nilai minimal 70 dan \"Tidak Lulus\" apabila nilai di bawah 70. Nilai siswa berada pada sel D2.","q":"Rumus yang paling tepat digunakan adalah ....","opts":["=IF(D2\u003c70,\"Lulus\",\"Tidak Lulus\")","=IF(D2\u003e=70,\"Lulus\",\"Tidak Lulus\")","=IF(D2=70,\"Tidak Lulus\",\"Lulus\")","=IF(D2\u003c=70,\"Lulus\",\"Tidak Lulus\")","=IF(D2\u003e70,\"Tidak Lulus\",\"Lulus\")"],"key":1},{"n":13,"topik":1,"stim":"Data nilai di Excel masih sering berubah karena guru melakukan koreksi. Guru ingin agar tabel di Word otomatis mengikuti perubahan data pada file Excel sumber.","q":"Metode integrasi yang paling tepat digunakan adalah ....","opts":["Paste Special dengan pilihan Picture.","Paste Special dengan pilihan Keep Text Only.","Paste Special dengan pilihan Excel Worksheet Object.","Paste Special dengan pilihan Paste Link.","Copy Paste biasa tanpa pilihan khusus."],"key":3},{"n":14,"topik":1,"stim":"Siswa ingin menyisipkan tabel Excel ke dalam dokumen Word dan tetap dapat mengedit rumus secara langsung, tanpa perlu mengikuti perubahan otomatis dari file sumber.","q":"Pilihan integrasi yang paling sesuai digunakan adalah ....","opts":["Menempelkan tabel sebagai Picture.","Menempelkan tabel sebagai teks biasa.","Menempelkan tabel sebagai objek Excel tertanam.","Menempelkan tabel menggunakan Paste Link.","Menempelkan tabel sebagai simbol."],"key":2},{"n":15,"topik":1,"stim":"Ketua kelas memasukkan grafik keuangan dari Excel ke Word hanya sebagai ilustrasi laporan dan tidak perlu diedit kembali menggunakan Excel.","q":"Pilihan integrasi yang paling sesuai digunakan adalah ....","opts":["Menggunakan objek Excel tertanam.","Menggunakan Paste Link ke sumber.","Menggunakan tabel Word biasa.","Menggunakan teks biasa pada dokumen.","Menggunakan Picture sebagai gambar statis."],"key":4},{"n":16,"topik":2,"stim":"Komputer menjadi lambat saat banyak aplikasi dibuka bersamaan, meski kapasitas penyimpanan masih longgar. Pemeriksaan menunjukkan penggunaan memori sementara hampir penuh.","q":"Komponen yang paling perlu ditingkatkan untuk mengatasi masalah tersebut adalah ....","opts":["Kapasitas harddisk, agar dokumen tersimpan lebih banyak.","Kapasitas RAM, agar data sementara tertangani lebih banyak.","Resolusi monitor, agar tampilan lebih jelas.","Kecepatan printer, agar pencetakan lebih cepat.","Kapasitas speaker, agar suara lebih jernih."],"key":1},{"n":17,"topik":2,"stim":"Siswa mengetik teks melalui keyboard, komputer mengolah perintah tersebut, lalu hasilnya ditampilkan di monitor dan disimpan pada SSD.","q":"Urutan fungsi komponen yang paling tepat berdasarkan proses tersebut adalah ....","opts":["Keyboard sebagai output, CPU sebagai penyimpanan, SSD sebagai input.","Monitor sebagai input, RAM sebagai output, keyboard sebagai penyimpanan.","SSD sebagai proses, monitor sebagai penyimpanan, CPU sebagai input.","Keyboard sebagai input, CPU sebagai proses, monitor sebagai output.","CPU sebagai output, keyboard sebagai proses, SSD sebagai input."],"key":3},{"n":18,"topik":2,"stim":"Komputer dapat menyala dan menampilkan BIOS, tetapi gagal masuk ke sistem operasi. Perangkat keras utama masih berfungsi normal, namun berkas sistem operasi rusak.","q":"Solusi yang paling tepat untuk mengatasi masalah tersebut adalah ....","opts":["Mengganti monitor komputer tersebut.","Mengganti keyboard komputer tersebut.","Memasang ulang sistem operasi komputer.","Mengganti speaker komputer tersebut.","Mengganti mouse komputer tersebut."],"key":2},{"n":19,"topik":2,"stim":"Scanner baru telah terhubung dengan kabel ke komputer, tetapi belum dapat digunakan karena belum memiliki perangkat lunak penghubung yang sesuai.","q":"Komponen perangkat lunak yang perlu dipasang adalah ....","opts":["Driver, agar sistem mengenali perangkat tersebut.","Browser, agar sistem mengakses layanan daring.","Antivirus, agar sistem terlindungi dari gangguan.","Pengolah kata, agar dokumen dapat dibuka.","Kompresor file, agar ukuran berkas mengecil."],"key":0},{"n":20,"topik":2,"stim":"Siswa membuka browser, pengolah kata, dan pemutar musik secara bersamaan tanpa harus menutup salah satu aplikasi.","q":"Fungsi sistem operasi yang paling berkaitan dengan kondisi tersebut adalah ....","opts":["Mengelola file dalam folder tertentu.","Mengatur jaringan agar terhubung internet.","Mengelola perangkat input dari pengguna.","Mengelola tampilan jendela tiap aplikasi.","Mengelola prosesor dan multitasking aplikasi."],"key":4},{"n":21,"topik":2,"stim":"CPU memerlukan data yang sering digunakan agar dapat diakses dengan sangat cepat selama pemrosesan data berukuran besar.","q":"Komponen yang memiliki fungsi tersebut adalah ....","opts":["RAM, menyimpan data secara permanen.","Cache, menyimpan data yang sering digunakan CPU.","SSD, menyimpan instruksi dalam kapasitas kecil.","ROM, menyimpan seluruh data aplikasi.","Harddisk, menyediakan ruang kerja sementara."],"key":1},{"n":22,"topik":2,"stim":"CPU, RAM, perangkat penyimpanan, dan kartu grafis harus saling bertukar data dan sinyal kontrol agar proses komputer berjalan lancar.","q":"Komponen yang berfungsi sebagai jalur komunikasi antarperangkat tersebut adalah ....","opts":["Cache, penyimpanan berkecepatan tinggi.","Register, penyimpanan sementara di prosesor.","Bus komputer, penghubung antarkomponen untuk pertukaran data.","Sistem operasi, pengatur tampilan aplikasi.","Power supply, pengubah energi listrik."],"key":2},{"n":23,"topik":2,"stim":"Satu komputer dikendalikan melalui ikon dan menu, sedangkan komputer lain hanya menerima perintah melalui pengetikan di terminal.","q":"Perbedaan utama kedua metode interaksi tersebut adalah ....","opts":["GUI memakai elemen visual, CLI memakai perintah teks.","GUI memakai perintah teks, CLI memakai elemen visual.","GUI memerlukan internet, CLI memerlukan jaringan lokal.","GUI hanya untuk komputer server, CLI hanya untuk PC.","GUI mengendalikan perangkat keras, CLI mengendalikan perangkat lunak."],"key":0},{"n":24,"topik":3,"stim":"Peneliti membagikan angket langsung kepada siswa dan mengumpulkan jawaban dari responden yang dipilih sendiri.","q":"Berdasarkan sumbernya, data yang diperoleh termasuk ....","opts":["Data sekunder, dari dokumen yang tersedia.","Data primer, langsung dari responden penelitian.","Data historis, menggambarkan aktivitas masa lalu.","Data digital, dikumpulkan lewat perangkat elektronik.","Data publik, berasal dari kegiatan banyak orang."],"key":1},{"n":25,"topik":3,"stim":"Data jumlah peserta lomba mencatat beberapa baris dengan tanggal dan jumlah peserta yang sama persis, sehingga total peserta menjadi lebih besar dari keadaan sebenarnya.","q":"Tindakan yang paling tepat dilakukan adalah ....","opts":["Menghapus seluruh data pada tanggal sama.","Mengganti seluruh data dengan nilai rata-rata.","Melakukan deduplikasi pada catatan yang berulang.","Mengubah seluruh tanggal menjadi format teks.","Menambahkan data baru sebagai pengganti."],"key":2},{"n":26,"topik":3,"stim":"Data penjualan tiga toko memiliki format tanggal berbeda, seperti 05-03-2026, 5 Maret 2026, dan 2026/03/05, sehingga sulit dikelompokkan per bulan.","q":"Langkah yang paling tepat untuk mengatasi masalah tersebut adalah ....","opts":["Menghapus seluruh transaksi berformat berbeda.","Mengubah seluruh tanggal menjadi angka tanpa makna.","Memisahkan data berdasarkan toko masing-masing.","Mengurutkan data berdasarkan nama pelanggan.","Menstandarkan seluruh format tanggal secara konsisten."],"key":4},{"n":27,"topik":3,"stim":"Data stok barang menunjukkan salah satu nilai sebesar -8, padahal jumlah stok tidak boleh bernilai negatif. Analis tidak boleh langsung menghapus data tanpa penelusuran.","q":"Langkah yang paling tepat dilakukan adalah ....","opts":["Memeriksa sumber data dan memvalidasi nilai tersebut.","Mengganti seluruh nilai negatif dengan nol.","Menghapus seluruh data stok barang tersebut.","Menghitung rata-rata tetap memakai nilai negatif.","Mengubah seluruh nilai negatif menjadi positif."],"key":0},{"n":28,"topik":3,"stim":"Penelitian hubungan jam tidur dan konsentrasi belajar siswa memiliki beberapa data jam tidur yang kosong dari 80 responden.","q":"Langkah yang paling tepat untuk menjaga kualitas hasil analisis adalah ....","opts":["Mengisi seluruh data kosong dengan nilai tertinggi.","Menghapus semua data tanpa pertimbangan lebih lanjut.","Mengabaikan data kosong dan langsung menghitung.","Memeriksa data kosong dan menentukan penanganannya.","Mengganti seluruh data kosong dengan nilai sama."],"key":3},{"n":29,"topik":3,"stim":"Kelas X memiliki rata-rata nilai 80 dengan 15 siswa, sedangkan kelas Y memiliki rata-rata 78 dengan 40 siswa.","q":"Kesimpulan yang paling tepat berdasarkan data tersebut adalah ....","opts":["Kelas X unggul karena jumlah siswa lebih sedikit.","Kelas Y lebih unggul karena siswa lebih banyak.","Kelas X rata-rata lebih tinggi, belum mewakili seluruh siswa.","Kelas Y rata-rata lebih tinggi karena siswa lebih banyak.","Kedua kelas setara karena seluruh siswa mengikuti ujian."],"key":2},{"n":30,"topik":3,"stim":"Hasil survei menunjukkan siswa sudah mahir mengetik dokumen, tetapi masih kesulitan mengolah data menggunakan rumus spreadsheet.","q":"Keputusan yang paling tepat berdasarkan hasil analisis data tersebut adalah ....","opts":["Menambah pelatihan mengetik dokumen lebih lanjut.","Mengurangi penggunaan spreadsheet di sekolah.","Mengadakan pelatihan seluruh aplikasi tanpa seleksi.","Mengulang seluruh materi informatika secara merata.","Memprioritaskan pelatihan rumus spreadsheet bagi siswa."],"key":4}];
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TOPICS=['Berpikir Komputasional','Integrasi Aplikasi Perkantoran','Sistem Komputer','Analisis Data'];
+const N=Q.length, KEY='subway_psas_informatika_x_rekap';
+/* === KONFIGURASI REKAP GURU: tempel URL Web App Google Apps Script di sini (lihat PETUNJUK-REKAP.md) === */
+const CONFIG={SHEET_URL:'https://script.google.com/macros/s/AKfycbxr9EFxnZBKzsYoKsW0ed9b1pEt12rszf-kvkszAXIR5uA91C3DJCoIvYbOCDFF8DM0EA/exec'};
+const F=420,ZO=4,CAMH=3.4,LW=2.2,FAR=80;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const hash=n=>Math.abs(Math.sin(n*127.1+311.7)*43758.5453)%1;
+
+/* ---------- audio ---------- */
+let AC=null,mute=false;
+function sfx(t){
+  if(mute)return;
+  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+  const T={coin:[[880,.07],[1320,.1]],ok:[[523,.1],[659,.1],[784,.2]],bad:[[220,.2],[165,.3]],hit:[[130,.2]],jump:[[380,.06],[600,.08]],click:[[620,.04]]};
+  let t0=AC.currentTime;
+  (T[t]||[]).forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=(t==='bad'||t==='hit')?'sawtooth':'square';o.frequency.value=f;g.gain.setValueAtTime(.05,t0);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g);g.connect(AC.destination);o.start(t0);o.stop(t0+d);t0+=d});
+}
+
+/* ---------- canvas ---------- */
+const cv=$('c'),ctx=cv.getContext('2d');
+let W,H,cx,hY,ux,uy;
+function resize(){
+  const dpr=Math.min(devicePixelRatio||1,2);
+  W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  cx=W/2;hY=H*.27;ux=Math.min(W/814,H/540);uy=(H*.87-hY)/(CAMH*F/ZO);
+}
+addEventListener('resize',resize);resize();
+const P=(X,Y,Z)=>{const p=F/(Z+ZO);return[cx+X*p*ux,hY+(CAMH-Y)*p*uy,p]};
+function quad(a,b,c,d,col){ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);ctx.closePath();ctx.fill()}
+function gq(x0,x1,z0,z1,col){quad(P(x0,0,z0),P(x1,0,z0),P(x1,0,z1),P(x0,0,z1),col)}
+function box(x0,x1,y0,y1,z0,z1,cF,cS,cT){
+  z0=Math.max(z0,-2.5);if(z1<=z0)return;
+  const A=P(x0,y0,z0),B=P(x1,y0,z0),C=P(x1,y1,z0),D=P(x0,y1,z0),A2=P(x0,y0,z1),B2=P(x1,y0,z1),C2=P(x1,y1,z1),D2=P(x0,y1,z1);
+  if(x0>0)quad(A,D,D2,A2,cS);
+  if(x1<0)quad(B,C,C2,B2,cS);
+  if(y1<CAMH)quad(D,C,C2,D2,cT);
+  quad(A,B,C,D,cF);
+}
+const BPAL=[{f:'#4a3a85',s:'#352a63',t:'#5b4a9d'},{f:'#2f4f8f',s:'#233b6c',t:'#4067ac'},{f:'#6b3a6e',s:'#512a54',t:'#834a86'},{f:'#2f6b7a',s:'#22505c',t:'#3f8496'}];
+const TCOL=[{f:'#2a7fd4',s:'#1d5a9a',t:'#5aa6ee'},{f:'#e8663a',s:'#b34a26',t:'#f48a62'},{f:'#2fb36b',s:'#1f8750',t:'#55d08c'}];
+
+/* ---------- game state ---------- */
+let state='menu',paused=false,G=null;
+let memRekap=[];
+const rekapLoad=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return memRekap}};
+const rekapSave=a=>{memRekap=a;try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}};
+
+const PKEY=KEY+'_pending';let memPend=[];
+const pendLoad=()=>{try{return JSON.parse(localStorage.getItem(PKEY)||'[]')}catch(e){return memPend}};
+const pendSave=a=>{memPend=a;try{localStorage.setItem(PKEY,JSON.stringify(a))}catch(e){}};
+let syncing=false;
+async function syncAll(){
+  const el=$('r-sync');
+  if(!CONFIG.SHEET_URL){if(el)el.textContent='ℹ️ Rekap guru online belum diatur — nilai tersimpan di komputer ini.';return}
+  if(syncing)return;syncing=true;
+  let p=pendLoad(),ok=true;
+  while(p.length){
+    try{await fetch(CONFIG.SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p[0])});p.shift();pendSave(p)}
+    catch(e){ok=false;break}
+  }
+  syncing=false;
+  if(el)el.textContent=ok?'✅ Nilai sudah terkirim ke rekap guru.':'⚠️ Belum ada internet — nilai akan dikirim otomatis nanti.';
+}
+function saveCsv(txt,name){
+  const url=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));
+  const l=document.createElement('a');l.href=url;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function newGame(name,kelas,acak){
+  const qs=Q.map(q=>{const idx=shuffle([0,1,2,3,4]);return{n:q.n,topik:q.topik,stim:q.stim,q:q.q,opts:idx.map(i=>q.opts[i]),key:idx.indexOf(q.key)}});
+  if(acak)shuffle(qs);
+  G={name,kelas,qs,qi:0,benar:0,salah:0,coins:0,hits:0,perTopik:TOPICS.map(()=>({b:0,t:0})),wrong:[],objs:[],gate:null,
+     runT:0,dist:0,nextRow:20,scroll:0,sm:1,pl:{x:0,lane:0,y:0,vy:0},inv:0,shake:0,t:0,t0:Date.now(),pop:[],intro:1.6,ans:false};
+}
+newGame('','',false);
+
+function popup(txt,col){const[px,py]=P(G.pl.x,2.2,.5);G.pop.push({x:px,y:py,t:0,txt,col:col||'#ffd23f'})}
+
+/* ---------- world ---------- */
+function spawnRow(){
+  const g=G,lanes=shuffle([-1,0,1]),r=Math.random();
+  const add=(type,lane,len,extra)=>g.objs.push(Object.assign({type,x:lane*LW,z:FAR,len},extra||{}));
+  let free;
+  if(r<.3){add('train',lanes[0],6,{c:Math.random()*3|0});free=lanes[1]}
+  else if(r<.6){add('bar',lanes[0],.8);if(Math.random()<.5)add('bar',lanes[1],.8);free=lanes[2]}
+  else if(r<.8){add('train',lanes[0],6,{c:Math.random()*3|0});add('bar',lanes[1],.8);free=lanes[2]}
+  else free=lanes[0];
+  for(let i=0;i<5;i++)g.objs.push({type:'coin',x:free*LW,z:FAR+i*2,len:.2});
+}
+function worldStep(dt,v){
+  const g=G;
+  g.scroll+=v*dt;g.dist+=v*dt;
+  g.objs.forEach(o=>o.z-=v*dt);
+  if(g.gate)g.gate.z-=v*dt;
+  if(g.intro>0)g.intro-=dt;
+  if(!g.gate){
+    g.runT+=dt;
+    if(g.runT<6.8&&g.dist>=g.nextRow){spawnRow();g.nextRow+=15}
+    if(g.runT>=8.5&&g.intro<=0)g.gate={type:'gate',z:FAR,len:.6,asked:false,res:null,lift:0};
+  }else{
+    if(!g.gate.asked&&g.gate.z<=3.5){g.gate.z=3.5;g.gate.asked=true;ask();return}
+    if(g.gate.asked&&g.gate.z<-4){g.gate=null;g.runT=0;g.nextRow=g.dist+22}
+    else if(g.gate&&g.gate.res==='ok')g.gate.lift=Math.min(2,g.gate.lift+dt*3);
+  }
+}
+function update(dt){
+  const g=G;g.t+=dt;
+  g.shake=Math.max(0,g.shake-dt*1.6);
+  g.pop.forEach(p=>{p.t+=dt;p.y-=dt*60});g.pop=g.pop.filter(p=>p.t<1);
+  if(state==='menu'||state==='over'||state==='ask'){
+    if(state==='menu'||state==='over'){g.scroll+=10*dt}
+    return;
+  }
+  if(state!=='play')return;
+  g.sm+=(1-g.sm)*Math.min(1,dt*1.2);
+  const v=(22+g.qi*.25)*g.sm;
+  const pl=g.pl;
+  pl.x+=(pl.lane*LW-pl.x)*Math.min(1,dt*14);
+  if(pl.y>0||pl.vy>0){pl.vy-=40*dt;pl.y+=pl.vy*dt;if(pl.y<=0){pl.y=0;pl.vy=0}}
+  g.inv-=dt;
+  worldStep(dt,v);
+  if(state!=='play')return;
+  for(const o of g.objs){
+    if(o.dead)continue;
+    if(o.type==='coin'){
+      if(o.z<1.2&&o.z>-.6&&Math.abs(o.x-pl.x)<1){o.dead=true;g.coins++;sfx('coin');popup('+1 🪙')}
+    }else if(!o.hit&&o.z<1&&o.z+o.len>0&&Math.abs(o.x-pl.x)<.95){
+      if(o.type==='bar'&&pl.y>.95)continue;
+      o.hit=true;
+      if(g.inv<=0){g.inv=1.4;g.shake=.6;g.sm=.35;g.hits++;g.coins=Math.max(0,g.coins-5);sfx('hit');popup('Aduh! -5 🪙','#ff8a8a')}
+    }
+  }
+  g.objs=g.objs.filter(o=>!o.dead&&o.z+o.len>-3);
+  hud();
+}
+
+/* ---------- drawing ---------- */
+function drawBg(g){
+  const sky=ctx.createLinearGradient(0,0,0,hY);sky.addColorStop(0,'#241f6e');sky.addColorStop(.6,'#9a4fb0');sky.addColorStop(1,'#ffb27a');
+  ctx.fillStyle=sky;ctx.fillRect(-20,-20,W+40,hY+21);
+  ctx.fillStyle='rgba(255,236,170,.9)';ctx.beginPath();ctx.arc(cx,hY-H*.015,H*.09,0,7);ctx.fill();
+  ctx.fillStyle='#43336f';
+  for(let i=0;i<44;i++){const w=W/44,h=H*.02+hash(i+.5)*H*.07;ctx.fillRect(i*w,hY-h,w+1,h+1)}
+  ctx.fillStyle='#ffb27a';ctx.fillRect(-20,hY,W+40,H-hY+20);
+}
+function winSide(xin,z,bh,id){
+  const rows=Math.min(7,Math.floor((bh-.8)/1.7));
+  for(let r=0;r<rows;r++)for(let c=0;c<4;c++){
+    const z0=z+.9+c*2.3;if(z0<-2.4)continue;
+    const lit=hash(id*13+r*7+c*3+xin)>.45;
+    const y0=.8+r*1.7;
+    quad(P(xin,y0,z0),P(xin,y0+1,z0),P(xin,y0+1,z0+1.2),P(xin,y0,z0+1.2),lit?'#ffd77a':'#2b3566');
+  }
+}
+function drawBuildings(g){
+  const BW=14,base=Math.floor(g.scroll/BW),off=g.scroll%BW;
+  for(let j=9;j>=0;j--){
+    const id=base+j,z=j*BW-off;
+    for(const side of[-1,1]){
+      const h=hash(id*2+(side>0?1:0)),bh=5+h*12,col=BPAL[(h*97|0)%4];
+      const x0=side>0?5.2:-10.2,x1=side>0?10.2:-5.2;
+      box(x0,x1,0,bh,z,z+10,col.f,col.s,col.t);
+      winSide(side>0?x0:x1,z,bh,id*2+(side>0?1:0));
+    }
+  }
+}
+function drawRoad(g){
+  gq(-4.8,4.8,-2.5,FAR+20,'#6b7189');
+  gq(-3.3,3.3,-2.5,FAR+20,'#2f3342');
+  const off=g.scroll%3;
+  for(let z=-off-3;z<FAR+20;z+=3)gq(-3.3,3.3,Math.max(z,-2.5),z+.7,'#222534');
+  for(let l=-1;l<=1;l++)for(const dx of[-.55,.55])gq(l*LW+dx-.07,l*LW+dx+.07,-2.5,FAR+20,'#aab2c8');
+  const fog=ctx.createLinearGradient(0,hY,0,hY+H*.2);fog.addColorStop(0,'rgba(255,178,122,.95)');fog.addColorStop(1,'rgba(255,178,122,0)');
+  ctx.fillStyle=fog;ctx.fillRect(0,hY-1,W,H*.2);
+}
+function drawBar(o){
+  const x0=o.x-.8,x1=o.x+.8;
+  box(x0,x1,0,.9,o.z,o.z+o.len,'#e53935','#a8231f','#ff6b66');
+  const z=Math.max(o.z,-2.5);
+  quad(P(x0,.3,z),P(x1,.3,z),P(x1,.55,z),P(x0,.55,z),'#fff');
+  box(x0+.1,x0+.2,0,.1,z,z+.3,'#444','#333','#555');
+}
+function drawTrain(o){
+  const x0=o.x-.95,x1=o.x+.95,c=TCOL[o.c||0],z=Math.max(o.z,-2.5);
+  box(x0,x1,.25,3,o.z,o.z+o.len,c.f,c.s,c.t);
+  if(o.z+o.len<=-2.5)return;
+  quad(P(x0+.2,1.6,z),P(x1-.2,1.6,z),P(x1-.2,2.6,z),P(x0+.2,2.6,z),'#bfe3ff');
+  quad(P(x0+.15,.75,z),P(x0+.5,.75,z),P(x0+.5,1.1,z),P(x0+.15,1.1,z),'#fff2a0');
+  quad(P(x1-.5,.75,z),P(x1-.15,.75,z),P(x1-.15,1.1,z),P(x1-.5,1.1,z),'#fff2a0');
+  quad(P(x0,1.25,z),P(x1,1.25,z),P(x1,1.4,z),P(x0,1.4,z),'#f5f5f5');
+}
+function drawCoin(o,g){
+  if(o.z<-2)return;
+  const[x,y,p]=P(o.x,1.1,o.z),k=p*ux,w=Math.abs(Math.cos(g.t*5+o.z*.5));
+  ctx.fillStyle='#ffc400';ctx.beginPath();ctx.ellipse(x,y,.36*k*(.25+.75*w),.36*k,0,0,7);ctx.fill();
+  ctx.strokeStyle='#b88600';ctx.lineWidth=Math.max(1,.05*k);ctx.stroke();
+  ctx.fillStyle='#ffe680';ctx.beginPath();ctx.ellipse(x,y,.18*k*(.25+.75*w),.2*k,0,0,7);ctx.fill();
+}
+function drawGate(o){
+  if(o.z<-2.4)return;
+  const col=o.res==='ok'?'#1fbf5f':o.res==='bad'?'#e53935':'#2b5dff',lift=o.lift||0;
+  const sh=o.res==='bad'?'#a8231f':o.res==='ok'?'#14803f':'#1c3fb3';
+  box(-3.5,-3,0,4.6,o.z,o.z+.6,'#cfd6ee','#8c95b8','#fff');
+  box(3,3.5,0,4.6,o.z,o.z+.6,'#cfd6ee','#8c95b8','#fff');
+  box(-3.5,3.5,3.4+lift,4.6+lift,o.z,o.z+.6,col,sh,'#fff');
+  const[x,y,p]=P(0,4+lift,Math.max(o.z,-2.4)),k=p*ux;
+  ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 '+Math.max(10,.62*k)+'px "Segoe UI",sans-serif';
+  const t=o.res==='ok'?'BENAR! +10':o.res==='bad'?'SALAH!':'SOAL '+(Math.min(G.qi+1,N))+' / '+N;
+  ctx.fillText(t,x,y);
+}
+function rr(x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);ctx.fill()}
+function drawPlayer(g){
+  const pl=g.pl,[px,py,p]=P(pl.x,pl.y,.5),k=p*ux,gp=P(pl.x,0,.5);
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(gp[0],gp[1],.5*k*(1-Math.min(.5,pl.y/6)),.15*k,0,0,7);ctx.fill();
+  if(g.inv>0&&Math.floor(g.t*18)%2)return;
+  const air=pl.y>.05,ph=g.t*(state==='play'?15:state==='menu'?10:4),sw=air?.15:Math.sin(ph);
+  ctx.save();ctx.translate(px,py);ctx.scale(k,k);ctx.rotate((pl.lane*LW-pl.x)*.07);
+  const L=(x1,y1,x2,y2,w,c)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()};
+  const la=air?.25:sw*.45;
+  [[-.15,la],[.15,-la]].forEach(([hx,a])=>{const fx=hx+a*.5,fy=-.1-Math.max(0,a)*.7;L(hx,-.95,fx,fy,.25,'#2a3a9e');ctx.fillStyle='#fff';ctx.fillRect(fx-.14,fy-.06,.28,.16)});
+  ctx.fillStyle='#ff7a1a';rr(-.32,-1.55,.64,.66,.12);
+  ctx.fillStyle='#19b5a5';rr(-.22,-1.5,.44,.5,.08);
+  L(-.12,-1.5,-.12,-1.02,.05,'#0d7c70');L(.12,-1.5,.12,-1.02,.05,'#0d7c70');
+  const aa=air?-.5:sw*.3;
+  [[-.38,-aa],[.38,aa]].forEach(([hx,a])=>{const ey=air?-1.85:-.98+a*.5;L(hx*.9,-1.45,hx*1.12,ey,.18,'#ff7a1a');ctx.fillStyle='#e0ac69';ctx.beginPath();ctx.arc(hx*1.12,ey+.05,.08,0,7);ctx.fill()});
+  ctx.fillStyle='#e0ac69';ctx.beginPath();ctx.arc(0,-1.62,.11,0,7);ctx.fill();
+  ctx.fillStyle='#3b2a20';ctx.beginPath();ctx.arc(0,-1.78,.26,0,7);ctx.fill();
+  ctx.fillStyle='#e8212b';ctx.beginPath();ctx.arc(0,-1.8,.29,Math.PI,0);ctx.fill();
+  ctx.fillStyle='#b3141c';ctx.fillRect(-.3,-1.82,.6,.06);
+  ctx.restore();
+}
+function draw(){
+  const g=G;
+  ctx.setTransform(Math.min(devicePixelRatio||1,2),0,0,Math.min(devicePixelRatio||1,2),0,0);
+  ctx.save();
+  if(g.shake>0)ctx.translate((Math.random()-.5)*12*g.shake,(Math.random()-.5)*12*g.shake);
+  drawBg(g);drawRoad(g);drawBuildings(g);
+  const list=g.objs.slice();if(g.gate)list.push(g.gate);
+  list.sort((a,b)=>b.z-a.z);
+  let pd=false;
+  const dr=o=>o.type==='bar'?drawBar(o):o.type==='train'?drawTrain(o):o.type==='coin'?drawCoin(o,g):drawGate(o);
+  for(const o of list){
+    if(!pd&&o.z<.5){drawPlayer(g);pd=true}
+    dr(o);
+  }
+  if(!pd)drawPlayer(g);
+  g.pop.forEach(p=>{ctx.globalAlpha=1-p.t;ctx.fillStyle=p.col;ctx.font='900 '+Math.max(14,22*ux)+'px "Segoe UI",sans-serif';ctx.textAlign='center';ctx.strokeStyle='#000';ctx.lineWidth=4;ctx.strokeText(p.txt,p.x,p.y);ctx.fillText(p.txt,p.x,p.y);ctx.globalAlpha=1});
+  if(state==='play'&&g.intro>0){ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='900 '+Math.max(28,60*ux)+'px "Segoe UI",sans-serif';ctx.strokeStyle='#000';ctx.lineWidth=6;ctx.strokeText('LARI! ➜',cx,H*.4);ctx.fillText('LARI! ➜',cx,H*.4)}
+  ctx.restore();
+}
+
+/* ---------- UI helpers ---------- */
+const SCR=['s-menu','s-pause','s-q','s-res','s-rekap'];
+function show(id){SCR.forEach(s=>$(s).classList.toggle('hide',s!==id&&!(id==='s-q'&&s==='s-q')))}
+function showNone(){SCR.forEach(s=>$(s).classList.add('hide'))}
+function hud(){
+  const g=G;
+  $('h-name').textContent='👤 '+g.name;
+  $('h-soal').textContent='Soal '+Math.min(g.qi+1,N)+' / '+N;
+  $('h-bar').style.width=(g.qi/N*100)+'%';
+  $('h-benar').textContent=g.benar;$('h-coin').textContent=g.coins;
+}
+function startGame(){
+  const name=$('in-name').value.trim().replace(/\s+/g,' ');
+  if(!name){$('in-err').textContent='Isi nama siswa dulu ya.';$('in-name').focus();return}
+  $('in-err').textContent='';
+  newGame(name,$('in-kelas').value.trim(),$('in-acak').checked);
+  state='play';paused=false;showNone();$('hud').classList.remove('hide');
+  if(matchMedia('(pointer:coarse)').matches)$('touch').classList.remove('hide');
+  hud();sfx('click');
+}
+function toMenu(){state='menu';paused=false;showNone();$('hud').classList.add('hide');$('touch').classList.add('hide');show('s-menu');newGame('','',false)}
+
+/* ---------- soal ---------- */
+function ask(){
+  state='ask';const g=G,q=g.qs[g.qi];g.ans=false;
+  $('q-chip').textContent='Soal '+(g.qi+1)+' dari '+N+' · '+TOPICS[q.topik];
+  $('q-stim').textContent=q.stim;
+  $('q-text').textContent=q.q;$('q-text').classList.toggle('hide',!q.q);
+  const box=$('q-opts');box.innerHTML='';
+  q.opts.forEach((t,i)=>{
+    const b=document.createElement('button');b.className='opt';
+    b.innerHTML='<span class="L">'+'ABCDE'[i]+'</span><span class="T"></span>';
+    b.lastChild.textContent=t;b.onclick=()=>choose(i);box.appendChild(b);
+  });
+  $('q-fb').className='fb hide';$('q-next').classList.add('hide');
+  show('s-q');$('s-q').scrollTop=0;
+}
+function choose(i){
+  const g=G;if(state!=='ask'||g.ans)return;g.ans=true;
+  const q=g.qs[g.qi],ok=i===q.key;
+  [...$('q-opts').children].forEach((b,j)=>{b.disabled=true;b.classList.add(j===q.key?'ok':j===i?'bad':'dim')});
+  g.perTopik[q.topik].t++;
+  const fb=$('q-fb');
+  if(ok){g.benar++;g.perTopik[q.topik].b++;g.coins+=10;g.gate.res='ok';sfx('ok');fb.className='fb ok';fb.textContent='✅ Benar! +10 koin bonus. Terus lari!'}
+  else{g.salah++;g.wrong.push({q,chosen:i});g.gate.res='bad';g.shake=.8;sfx('bad');fb.className='fb bad';fb.textContent='❌ Belum tepat. Jawaban yang benar: '+'ABCDE'[q.key]+'. '+q.opts[q.key]}
+  hud();
+  const nb=$('q-next');nb.textContent=(g.qi+1>=N)?'Lihat Hasil 🏁':'Lanjut Lari ▶';nb.classList.remove('hide');
+  nb.focus({preventScroll:true});
+}
+function nextQ(){
+  const g=G;if(state!=='ask'||!g.ans)return;
+  showNone();g.qi++;
+  if(g.qi>=N){finish();return}
+  if(g.gate.res==='bad')g.sm=.45;
+  state='play';hud();
+}
+
+/* ---------- hasil ---------- */
+function finish(){
+  state='over';const g=G;
+  $('hud').classList.add('hide');$('touch').classList.add('hide');
+  const score=Math.round(g.benar/N*100),dur=Math.round((Date.now()-g.t0)/1000);
+  const rec={nama:g.name,kelas:g.kelas,skor:score,benar:g.benar,salah:g.salah,koin:g.coins,detik:dur,tgl:new Date().toISOString(),topik:g.perTopik.map(t=>t.b)};
+  rec.waktu=new Date(rec.tgl).toLocaleString('id-ID');const all=rekapLoad();all.push(rec);rekapSave(all);
+  if(CONFIG.SHEET_URL){pendSave(pendLoad().concat([rec]))}
+  $('r-sync').textContent='Mengirim nilai ke rekap guru...';syncAll();
+  $('r-name').textContent=g.name+(g.kelas?' · '+g.kelas:'');
+  $('r-score').textContent=score;
+  const gg=$('r-gauge');gg.style.setProperty('--v',score);gg.style.setProperty('--c',score>=75?'#3ddc84':score>=60?'#ffd23f':'#ff6b6b');
+  $('r-msg').textContent=score>=90?'LUAR BIASA! 🏆':score>=75?'Keren! Siap menghadapi PSAS 👍':score>=60?'Lumayan! Pelajari lagi soal yang salah 📘':'Jangan menyerah, coba lagi! 💪';
+  $('r-b').textContent=g.benar;$('r-s').textContent=g.salah;$('r-c').textContent=g.coins;
+  $('r-t').textContent=Math.floor(dur/60)+'m '+(dur%60)+'s';
+  $('r-topik').innerHTML=g.perTopik.map((t,i)=>{const tot=Q.filter(q=>q.topik===i).length,pc=tot?t.b/tot*100:0;
+    return'<div class="tp">'+esc(TOPICS[i])+' — <b>'+t.b+'/'+tot+'</b><div class="bar"><i style="width:'+pc+'%"></i></div></div>'}).join('');
+  const rev=$('r-rev');
+  rev.innerHTML=g.wrong.length?'<h4>Pembahasan singkat — soal yang salah ('+g.wrong.length+')</h4>'+g.wrong.map(w=>
+    '<div class="it"><b style="color:#fff">'+esc(w.q.stim)+' '+esc(w.q.q)+'</b><br>Jawabanmu: <s>'+'ABCDE'[w.chosen]+'. '+esc(w.q.opts[w.chosen])+'</s><br>Yang benar: <b>'+'ABCDE'[w.q.key]+'. '+esc(w.q.opts[w.q.key])+'</b></div>').join(''):'<h4>🎉 Semua jawaban benar!</h4>';
+  show('s-res');
+}
+
+/* ---------- rekap ---------- */
+let rekapFrom='s-menu';
+function renderRekap(){
+  let a=rekapLoad().map((r,i)=>Object.assign({_i:i},r));
+  const n=a.length,sk=a.map(r=>r.skor);
+  $('k-n').textContent=n;
+  $('k-avg').textContent=n?Math.round(sk.reduce((x,y)=>x+y,0)/n):0;
+  $('k-max').textContent=n?Math.max(...sk):0;$('k-min').textContent=n?Math.min(...sk):0;
+  const so=$('k-sort').value;
+  if(so==='score')a.sort((x,y)=>y.skor-x.skor||x.nama.localeCompare(y.nama));
+  else if(so==='name')a.sort((x,y)=>x.nama.localeCompare(y.nama,'id'));
+  else a.reverse();
+  if(!n){$('k-tbl').innerHTML='<div class="empty">Belum ada data. Mainkan game dulu, ya!</div>';return}
+  $('k-tbl').innerHTML='<table><thead><tr><th>#</th><th>Nama</th><th>Kelas</th><th>Skor</th><th>Benar</th><th>Salah</th><th>BK</th><th>IAP</th><th>SK</th><th>AD</th><th>Tanggal</th><th></th></tr></thead><tbody>'+
+    a.map((r,i)=>{const c=r.skor>=75?'g':r.skor>=60?'y':'r',tp=r.topik||[0,0,0,0];
+      return'<tr><td>'+(i+1)+'</td><td>'+esc(r.nama)+'</td><td>'+esc(r.kelas||'-')+'</td><td class="sc '+c+'">'+r.skor+'</td><td>'+r.benar+'</td><td>'+r.salah+'</td><td>'+tp[0]+'/8</td><td>'+tp[1]+'/7</td><td>'+tp[2]+'/8</td><td>'+tp[3]+'/7</td><td>'+esc(new Date(r.tgl).toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}))+'</td><td><button data-i="'+r._i+'" title="Hapus baris">✕</button></td></tr>'}).join('')+'</tbody></table>';
+  $('k-tbl').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{
+    if(!confirm('Hapus data ini?'))return;
+    const all=rekapLoad();all.splice(+b.dataset.i,1);rekapSave(all);renderRekap();
+  });
+}
+function openRekap(from){rekapFrom=from;renderRekap();show('s-rekap')}
+function csv(){
+  const a=rekapLoad(),q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const rows=[['Nama','Kelas','Skor (0-100)','Benar','Salah','Koin','Waktu (detik)','Berpikir Komputasional (/8)','Integrasi Aplikasi Perkantoran (/7)','Sistem Komputer (/8)','Analisis Data (/7)','Tanggal']];
+  a.forEach(r=>{const t=r.topik||[0,0,0,0];rows.push([r.nama,r.kelas||'',r.skor,r.benar,r.salah,r.koin,r.detik,t[0],t[1],t[2],t[3],new Date(r.tgl).toLocaleString('id-ID')])});
+  const txt='﻿sep=;\r\n'+rows.map(r=>r.map(q).join(';')).join('\r\n');
+  const url=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));
+  const l=document.createElement('a');l.href=url;l.download='rekap-subway-informatika.csv';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+/* ---------- input ---------- */
+function lane(d){if(state!=='play'||paused)return;const pl=G.pl;const n=Math.max(-1,Math.min(1,pl.lane+d));if(n!==pl.lane){pl.lane=n;sfx('click')}}
+function jump(){if(state!=='play'||paused)return;const pl=G.pl;if(pl.y<=0){pl.vy=14.5;pl.y=.001;sfx('jump')}}
+function setPause(v){if(state!=='play')return;paused=v;if(v)show('s-pause');else showNone()}
+addEventListener('keydown',e=>{
+  const k=e.key;
+  if(state==='ask'){
+    const i='abcde'.indexOf(k.toLowerCase()),j='12345'.indexOf(k);
+    if(!G.ans&&(i>=0||j>=0)&&k.length===1){choose(i>=0?i:j);e.preventDefault();return}
+    if(G.ans&&(k==='Enter'||k===' ')){nextQ();e.preventDefault()}
+    return;
+  }
+  if(state==='menu'&&k==='Enter'&&!$('s-menu').classList.contains('hide')){startGame();return}
+  if(state!=='play')return;
+  if(k==='Escape'||k==='p'||k==='P'){setPause(!paused);return}
+  if(k==='ArrowLeft'||k==='a'||k==='A'){lane(-1);e.preventDefault()}
+  else if(k==='ArrowRight'||k==='d'||k==='D'){lane(1);e.preventDefault()}
+  else if(k==='ArrowUp'||k==='w'||k==='W'||k===' '){jump();e.preventDefault()}
+});
+let ts=null;
+cv.addEventListener('touchstart',e=>{const t=e.changedTouches[0];ts={x:t.clientX,y:t.clientY}},{passive:true});
+cv.addEventListener('touchend',e=>{if(!ts)return;const t=e.changedTouches[0],dx=t.clientX-ts.x,dy=t.clientY-ts.y;ts=null;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<24){jump();return}
+  if(Math.abs(dx)>Math.abs(dy))lane(dx>0?1:-1);else if(dy<0)jump()},{passive:true});
+$('t-l').onclick=()=>lane(-1);$('t-r').onclick=()=>lane(1);$('t-j').onclick=jump;
+$('b-start').onclick=startGame;
+$('b-rekap').onclick=()=>openRekap('s-menu');
+$('r-rekap').onclick=()=>openRekap('s-res');
+$('r-again').onclick=()=>{const n=G.name,k=G.kelas;$('in-name').value=n;$('in-kelas').value=k;startGame()};
+$('r-menu').onclick=toMenu;
+$('k-back').onclick=()=>{rekapFrom==='s-res'?show('s-res'):show('s-menu')};
+$('k-sort').onchange=renderRekap;
+$('k-csv').onclick=()=>{if(!rekapLoad().length){alert('Belum ada data untuk diunduh.');return}csv()};
+$('k-guru').onclick=async()=>{
+  if(!CONFIG.SHEET_URL){alert('Rekap online belum diatur. Ikuti PETUNJUK-REKAP.md lalu isi CONFIG.SHEET_URL.');return}
+  const pin=prompt('Masukkan PIN guru:');if(!pin)return;
+  try{const r=await fetch(CONFIG.SHEET_URL+'?pin='+encodeURIComponent(pin));const x=await r.text();
+    if(!x.startsWith('sep=;')){alert(x);return}
+    saveCsv(x,'rekap-nilai-subway-informatika.csv')}
+  catch(e){alert('Gagal mengambil data. Periksa koneksi internet.')}
+};
+$('k-clear').onclick=()=>{if(!rekapLoad().length)return;if(confirm('Hapus SEMUA data rekap? Tindakan ini tidak bisa dibatalkan.')){rekapSave([]);renderRekap()}};
+$('q-next').onclick=nextQ;
+$('h-pause').onclick=()=>setPause(true);
+$('b-resume').onclick=()=>setPause(false);
+$('b-quit').onclick=()=>{if(confirm('Keluar? Progres permainan ini tidak disimpan.'))toMenu()};
+$('h-snd').onclick=()=>{mute=!mute;$('h-snd').textContent=mute?'🔇':'🔊'};
+
+/* ---------- loop ---------- */
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!paused)update(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+syncAll();
+window.__game={get G(){return G},get state(){return state},choose,nextQ,startGame};
+})();
+</script>
+</body>
+</html>
