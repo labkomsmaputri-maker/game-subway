@@ -101,10 +101,10 @@ td button{cursor:pointer;border:0;background:#7a1f2a;color:#fff;border-radius:6p
   <div class="card">
     <h1 class="logo">SUBWAY INFORMATIKA<small>LATIHAN PSAS · KELAS X</small></h1>
     <p class="sub">Lari di kereta, kumpulkan koin, dan jawab 30 soal HOTS di setiap gerbang!</p>
-    <label for="in-name">Nama siswa</label>
+    <label for="in-name">Nama lengkap</label>
     <input type="text" id="in-name" maxlength="40" placeholder="Ketik nama lengkap..." autocomplete="off">
-    <label for="in-kelas">Kelas (opsional)</label>
-    <input type="text" id="in-kelas" maxlength="12" placeholder="contoh: X-3" autocomplete="off">
+    <label for="in-kelas">Kelas</label>
+    <select id="in-kelas"><option value="">-- Pilih kelas --</option><option>X Asiah</option><option>X Fatimah</option><option>X Khodijah</option><option>X Maryam</option></select>
     <label class="chk"><input type="checkbox" id="in-acak" checked> Acak urutan soal</label>
     <div class="err" id="in-err"></div>
     <button class="btn green big" id="b-start">▶ MAIN SEKARANG</button>
@@ -287,11 +287,11 @@ function worldStep(dt,v){
   if(g.intro>0)g.intro-=dt;
   if(!g.gate){
     g.runT+=dt;
-    if(g.runT<6.8&&g.dist>=g.nextRow){spawnRow();g.nextRow+=15}
-    if(g.runT>=8.5&&g.intro<=0)g.gate={type:'gate',z:FAR,len:.6,asked:false,res:null,lift:0};
+    if(g.runT<4.2&&g.dist>=g.nextRow){spawnRow();g.nextRow+=11}
+    if(g.runT>=5&&g.intro<=0)g.gate={type:'gate',z:FAR,len:.6,asked:false,res:null,lift:0};
   }else{
     if(!g.gate.asked&&g.gate.z<=3.5){g.gate.z=3.5;g.gate.asked=true;ask();return}
-    if(g.gate.asked&&g.gate.z<-4){g.gate=null;g.runT=0;g.nextRow=g.dist+22}
+    if(g.gate.asked&&g.gate.z<-4){g.gate=null;g.runT=0;g.nextRow=g.dist+12}
     else if(g.gate&&g.gate.res==='ok')g.gate.lift=Math.min(2,g.gate.lift+dt*3);
   }
 }
@@ -305,7 +305,7 @@ function update(dt){
   }
   if(state!=='play')return;
   g.sm+=(1-g.sm)*Math.min(1,dt*1.2);
-  const v=(22+g.qi*.25)*g.sm;
+  const v=(11+g.qi*.125)*g.sm;
   const pl=g.pl;
   pl.x+=(pl.lane*LW-pl.x)*Math.min(1,dt*14);
   if(pl.y>0||pl.vy>0){pl.vy-=40*dt;pl.y+=pl.vy*dt;if(pl.y<=0){pl.y=0;pl.vy=0}}
@@ -454,7 +454,8 @@ function hud(){
 }
 function startGame(){
   const name=$('in-name').value.trim().replace(/\s+/g,' ');
-  if(!name){$('in-err').textContent='Isi nama siswa dulu ya.';$('in-name').focus();return}
+  if(!name){$('in-err').textContent='Isi nama lengkap dulu ya.';$('in-name').focus();return}
+  if(!$('in-kelas').value){$('in-err').textContent='Pilih kelas dulu ya.';$('in-kelas').focus();return}
   $('in-err').textContent='';
   newGame(name,$('in-kelas').value.trim(),$('in-acak').checked);
   state='play';paused=false;showNone();$('hud').classList.remove('hide');
